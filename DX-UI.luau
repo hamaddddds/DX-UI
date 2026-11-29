@@ -1,5 +1,5 @@
 local DX = {
-    Version = "0.0.1.1",
+    Version = "0.0.1.2",
     Flags = {},
     Themes = {},
     Theme = "DX-SR",
@@ -1607,6 +1607,112 @@ function Elements:Paragraph(config)
     Element.SetContent = Element.SetDesc
     Element.UpdateHeader = Element.SetTitle
     Element.UpdateBody = Element.SetDesc
+    RegisterElement(self, Element, config)
+    return Element
+end
+
+local function FormatStat(item, value)
+    if value == nil then return "-" end
+    if type(item.Format) == "function" then
+        local ok, text = pcall(item.Format, value)
+        if ok and text ~= nil then return tostring(text) end
+    end
+    if type(value) == "number" then
+        local text = tostring(math.floor(value + 0.5))
+        local count
+        repeat text, count = text:gsub("^(-?%d+)(%d%d%d)", "%1,%2") until count == 0
+        return (item.Prefix or "") .. text .. (item.Suffix or "")
+    end
+    return (item.Prefix or "") .. tostring(value == nil and "-" or value) .. (item.Suffix or "")
+end
+
+function Elements:Stats(config)
+    config = config or {}
+    if config.Image and not config.Icon then config.Icon = config.Image end
+    local Element = BaseElement(self, config, {})
+    Element.Type = "Stats"
+    Element.TitleLabel.FontFace = GetFont(Weight.Bold)
+    local colorKey = typeof(config.Color) == "string" and CurrentTheme()[config.Color] and config.Color or "Accent"
+    local function Tint(object, property)
+        if typeof(config.Color) == "Color3" then object[property] = config.Color else Bind(object, property, colorKey) end
+    end
+    local bar = New("Frame", {Name = "Bar", Size = UDim2.new(0, 3, 1, -20), Position = UDim2.fromOffset(0, 10), BorderSizePixel = 0, ZIndex = 2, Parent = Element.Card}, {Corner(Round)})
+    Tint(bar, "BackgroundColor3")
+    local shine = New("UIGradient", {Rotation = 90, Offset = Vector2.new(0, -0.7), Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.55)}), Parent = bar})
+    TweenService:Create(shine, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Offset = Vector2.new(0, 0.7)}):Play()
+    if config.Live ~= false then
+        local dot = New("Frame", {Name = "Live", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0), Size = UDim2.fromOffset(7, 7), Parent = Element.Right}, {Corner(Round)})
+        Tint(dot, "BackgroundColor3")
+        local ring = New("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = dot}, {Corner(Round)})
+        local ringStroke = New("UIStroke", {Thickness = 1.5, Transparency = 0.2, Parent = ring})
+        Tint(ringStroke, "Color")
+        TweenService:Create(ring, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1), {Size = UDim2.fromScale(2.6, 2.6)}):Play()
+        TweenService:Create(ringStroke, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1), {Transparency = 1}):Play()
+        Element.Right.Size = UDim2.fromOffset(14, 30)
+    end
+    local items = config.Items or {}
+    local columns = config.Columns or math.clamp(#items, 1, 3)
+    local holder = New("Frame", {Name = "Grid", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AutoY, BackgroundTransparency = 1, LayoutOrder = 2, Parent = Element.Frame}, {Padding(14, 14, 0, 12)})
+    New("UIGridLayout", {CellSize = UDim2.new(1 / columns, -6, 0, 50), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = holder})
+    local tiles = {}
+    local function Pulse(tile)
+        tile.Stroke.Transparency = 0.15
+        Tween(tile.Stroke, 0.9, {Transparency = 1})
+        tile.Scale.Scale = 1.12
+        Tween(tile.Scale, 0.5, {Scale = 1}, Enum.EasingStyle.Back)
+    end
+    for index, item in ipairs(items) do
+        local key = item.Key or item.Title or tostring(index)
+        local box = New("Frame", {Name = tostring(key), Theme = {BackgroundColor3 = "Field"}, LayoutOrder = index, Parent = holder}, {Corner(8), Padding(10, 8, 7, 7)})
+        local stroke = New("UIStroke", {Transparency = 1, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = box})
+        Tint(stroke, "Color")
+        local head = New("Frame", {Size = UDim2.new(1, 0, 0, 14), BackgroundTransparency = 1, Parent = box})
+        local left = 0
+        local icon = item.Icon and Icon(item.Icon, 12, nil, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Parent = head})
+        if icon then
+            Tint(icon, "ImageColor3")
+            left = 17
+        end
+        Text({Text = item.Title or tostring(key), TextSize = 11, FontFace = GetFont(Weight.SemiBold), Theme = {TextColor3 = "SubText"}, Position = UDim2.fromOffset(left, 0), Size = UDim2.new(1, -left, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = head})
+        local label = Text({Text = FormatStat(item, item.Value), TextSize = 16, TextScaled = true, FontFace = GetFont(Weight.Bold), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 20), TextTransparency = 1, RichText = true, Parent = box})
+        New("UITextSizeConstraint", {MaxTextSize = 16, MinTextSize = 9, Parent = label})
+        local scale = New("UIScale", {Scale = 0.85, Parent = label})
+        local number = Instance.new("NumberValue")
+        number.Value = type(item.Value) == "number" and item.Value or 0
+        local tile = {Item = item, Label = label, Stroke = stroke, Scale = scale, Number = number, Current = item.Value}
+        number.Changed:Connect(function(value)
+            if type(tile.Current) == "number" then label.Text = FormatStat(item, value) end
+        end)
+        tiles[key] = tile
+        task.delay(0.05 + index * 0.07, function()
+            Tween(label, 0.45, {TextTransparency = 0})
+            Tween(scale, 0.5, {Scale = 1}, Enum.EasingStyle.Back)
+        end)
+    end
+    function Element:Set(key, value)
+        local tile = tiles[key]
+        if not tile or tile.Current == value then return end
+        local old = tile.Current
+        tile.Current = value
+        if type(value) == "number" and type(old) == "number" and config.Animate ~= false then
+            Tween(tile.Number, tile.Item.Duration or 0.7, {Value = value}, Enum.EasingStyle.Quart)
+        else
+            if type(value) == "number" then tile.Number.Value = value end
+            tile.Label.Text = FormatStat(tile.Item, value)
+            if old ~= nil then
+                tile.Label.TextTransparency = 0.6
+                Tween(tile.Label, 0.35, {TextTransparency = 0})
+            end
+        end
+        if old ~= nil and not tile.Item.Quiet then Pulse(tile) end
+    end
+    function Element:Update(values)
+        for key, value in pairs(values or {}) do Element:Set(key, value) end
+    end
+    function Element:Get(key)
+        return tiles[key] and tiles[key].Current
+    end
+    Element.SetValue = Element.Set
     RegisterElement(self, Element, config)
     return Element
 end

@@ -165,6 +165,19 @@ td { color: var(--muted); }
 
 .dx-para { padding-left: 4px; }
 .dx-para::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 99px; background: var(--dx-accent); }
+.dx-stats::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 99px; background: linear-gradient(var(--dx-accent), color-mix(in srgb, var(--dx-accent) 35%, transparent), var(--dx-accent)); background-size: 100% 200%; animation: dxshine 2.2s ease-in-out infinite alternate; }
+@keyframes dxshine { to { background-position: 0 100%; } }
+.dx-live { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--dx-accent); margin-left: auto; flex: none; }
+.dx-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--dx-accent); animation: dxring 1.4s ease-out infinite; }
+@keyframes dxring { to { transform: scale(2.6); opacity: 0; } }
+.dx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; padding: 0 14px 12px; }
+.dx-tile { background: var(--dx-field); border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; transition: border-color .9s; }
+.dx-tile.pulse { border-color: var(--dx-accent); transition: none; }
+.dx-tile .k { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--dx-sub); white-space: nowrap; overflow: hidden; }
+.dx-tile .k svg { width: 12px; height: 12px; color: var(--dx-accent); flex: none; }
+.dx-tile .v { font: 700 16px var(--f-display); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.dx-tile.pulse .v { animation: dxpop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes dxpop { from { transform: scale(1.12); } }
 .dx-btnrow { display: flex; gap: 8px; padding: 0 14px 12px; flex-wrap: wrap; }
 .dx-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 8px; font: 600 14px var(--f-display); color: var(--dx-text); background: var(--dx-el); border: 1px solid var(--dx-stroke); cursor: pointer; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
 .dx-btn:hover { transform: scale(1.04); }
@@ -325,7 +338,7 @@ td { color: var(--muted); }
 <header class="topnav">
   <div class="brand">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><path d="M4 6h8.5c6 0 10 4 10 10s-4 10-10 10H4z" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/><path d="M17 6l11 20M28 6L17 26" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/></svg>
-    DX-UI <small>v0.0.1.1</small>
+    DX-UI <small>v0.0.1.2</small>
   </div>
   <div class="themes" role="group" aria-label="Preview theme">
     <button type="button" data-theme-set="DX-SR" aria-pressed="true"><i style="background:linear-gradient(90deg,#3B82F6,#22D3EE)"></i>DX-SR</button>
@@ -354,6 +367,7 @@ td { color: var(--muted); }
     <a href="#keybind"><i data-lucide="keyboard"></i>Keybind</a>
     <a href="#colorpicker"><i data-lucide="pipette"></i>Colorpicker</a>
     <a href="#paragraph"><i data-lucide="file-text"></i>Paragraph</a>
+    <a href="#stats"><i data-lucide="chart-column-increasing"></i>Stats</a>
     <a href="#text"><i data-lucide="type"></i>Label &amp; Code</a>
     <h4>Feedback</h4>
     <a href="#notify"><i data-lucide="bell"></i>Notify</a>
@@ -385,7 +399,7 @@ td { color: var(--muted); }
             <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h8.5c6 0 10 4 10 10s-4 10-10 10H4z" fill="none" stroke="var(--dx-accent2)" stroke-width="3" stroke-linejoin="round"/><path d="M17 6l11 20M28 6L17 26" stroke="var(--dx-accent)" stroke-width="3" stroke-linecap="round"/></svg>
             <div class="win-title"><b>DX-SR Hub</b><span>Professional Hub</span></div>
             <div class="dx-tags">
-              <span class="dx-tag" style="--c:#30FF6A"><i data-lucide="github"></i>v0.0.1.1</span>
+              <span class="dx-tag" style="--c:#30FF6A"><i data-lucide="github"></i>v0.0.1.2</span>
               <span class="dx-tag" style="--c:#FBBF24"><i data-lucide="crown"></i>Premium</span>
             </div>
             <div class="win-ctrl">
@@ -485,7 +499,7 @@ td { color: var(--muted); }
     <section class="doc" id="tag">
       <h2><i data-lucide="tag"></i>Tag</h2>
       <p>Small colored badges next to the window title, for a version number or a plan name. They pop in when created.</p>
-      <div class="stage"><span class="stage-label">Preview</span><div class="dx dx-tags" id="tag-demo"><span class="dx-tag" style="--c:#30FF6A"><i data-lucide="github"></i>v0.0.1.1</span><span class="dx-tag" style="--c:#FBBF24"><i data-lucide="crown"></i>Premium</span><span class="dx-tag" style="--c:#22D3EE"><i data-lucide="sparkles"></i>Beta</span></div></div>
+      <div class="stage"><span class="stage-label">Preview</span><div class="dx dx-tags" id="tag-demo"><span class="dx-tag" style="--c:#30FF6A"><i data-lucide="github"></i>v0.0.1.2</span><span class="dx-tag" style="--c:#FBBF24"><i data-lucide="crown"></i>Premium</span><span class="dx-tag" style="--c:#22D3EE"><i data-lucide="sparkles"></i>Beta</span></div></div>
       <div class="codebox"><pre data-code="tag"></pre></div>
       <div class="methods"><code>:SetTitle(text)</code><code>:SetColor(Color3)</code><code>:Destroy()</code></div>
     </section>
@@ -728,6 +742,34 @@ td { color: var(--muted); }
       <div class="methods"><code>:SetTitle(text)</code><code>:SetDesc(text)</code><code>:SetImage(icon)</code><code>:SetThumbnail(image)</code></div>
     </section>
 
+    <section class="doc" id="stats">
+      <h2><i data-lucide="chart-column-increasing"></i>Stats</h2>
+      <p>An animated card for several live values at once, such as a session summary. Each value gets its own tile. Numbers count up to the new value, text fades in, and the tile pulses when it changes. Use it whenever one Paragraph would hold more than one value.</p>
+      <div class="stage"><span class="stage-label">Preview</span><div class="dx dx-pane">
+        <div class="dx-card dx-para dx-stats"><div class="dx-head"><i data-lucide="chart-column-increasing" style="width:16px;height:16px;color:var(--dx-accent)"></i><div class="dx-txt"><span class="dx-t">Session</span></div><span class="dx-live"></span></div>
+          <div class="dx-grid" id="stats-grid">
+            <div class="dx-tile" data-k="jobs"><span class="k"><i data-lucide="wrench"></i>Jobs Done</span><span class="v">7</span></div>
+            <div class="dx-tile" data-k="earned"><span class="k"><i data-lucide="wallet"></i>Earned</span><span class="v">$40,022</span></div>
+            <div class="dx-tile" data-k="rate"><span class="k"><i data-lucide="trending-up"></i>Per Hour</span><span class="v">$214,900</span></div>
+          </div>
+          <div class="dx-btnrow"><button type="button" class="dx-btn primary" id="stats-bump"><i data-lucide="play"></i>Simulate update</button></div></div>
+      </div></div>
+      <div class="codebox"><pre data-code="stats"></pre></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Option</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Title</td><td>string</td><td>Card heading.</td></tr>
+          <tr><td>Image</td><td>string</td><td>Icon before the title.</td></tr>
+          <tr><td>Color</td><td>string | Color3</td><td>Bar, icon, live dot and pulse color. A theme key such as <code class="inline">"Success"</code>, or a Color3.</td></tr>
+          <tr><td>Items</td><td>table</td><td>One entry per tile: <code class="inline">{Key, Title, Icon, Value, Format, Prefix, Suffix, Quiet, Duration}</code>. <code class="inline">Format(value)</code> returns the shown text. <code class="inline">Quiet</code> skips the pulse for values that change every second.</td></tr>
+          <tr><td>Columns</td><td>number</td><td>Tiles per row. Defaults to the item count, up to 3.</td></tr>
+          <tr><td>Live</td><td>boolean</td><td>Pulsing dot in the header. Default true.</td></tr>
+          <tr><td>Animate</td><td>boolean</td><td>Count-up for number changes. Default true.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="methods"><code>:Update(values)</code><code>:Set(key, value)</code><code>:Get(key)</code><code>:SetTitle(text)</code></div>
+    </section>
+
     <section class="doc" id="text">
       <h2><i data-lucide="type"></i>Label, Divider, Space &amp; Code</h2>
       <p>Plain helpers for spacing and text. <code class="inline">Code</code> shows a monospace block with a copy button.</p>
@@ -869,7 +911,7 @@ window: `local Window = DX:CreateWindow({
     Background = "rbxassetid://136921327637425",
     Glass = true,
 })`,
-tag: `Window:Tag({Title = "v0.0.1.1", Icon = "github", Color = Color3.fromHex("#30FF6A")})
+tag: `Window:Tag({Title = "v0.0.1.2", Icon = "github", Color = Color3.fromHex("#30FF6A")})
 Window:Tag({Title = "Premium", Icon = "crown", Color = Color3.fromHex("#FBBF24")})`,
 user: `local Window = DX:CreateWindow({
     Title = "Example Hub",
@@ -1016,6 +1058,19 @@ paragraph: `local Status = Farm:Paragraph({
 })
 
 Status:SetDesc("Farming · 12 coins collected")`,
+stats: `local Session = Farm:Stats({
+    Title = "Session",
+    Image = "chart-column-increasing",
+    Color = "Warning",
+    Items = {
+        {Key = "jobs", Title = "Jobs Done", Icon = "wrench"},
+        {Key = "earned", Title = "Earned", Icon = "wallet", Prefix = "$"},
+        {Key = "rate", Title = "Per Hour", Icon = "trending-up", Prefix = "$", Quiet = true},
+    },
+})
+
+Session:Update({jobs = 8, earned = 44143, rate = 215000})
+Session:Set("jobs", 9)`,
 text: `Farm:Label("More locations coming soon.")
 Farm:SubLabel("Updated every 5 seconds")
 Farm:Divider()
@@ -1387,6 +1442,24 @@ let si = 0;
 document.getElementById('para-refresh').addEventListener('click', () => {
   si = (si + 1) % STATUS.length;
   document.getElementById('para-desc').textContent = STATUS[si];
+});
+
+const statsVals = { jobs: 7, earned: 40022, rate: 214900 };
+document.getElementById('stats-bump').addEventListener('click', () => {
+  const add = 2500 + Math.round(Math.random() * 3500);
+  const next = { jobs: statsVals.jobs + 1, earned: statsVals.earned + add, rate: statsVals.rate + Math.round(add / 3) };
+  document.querySelectorAll('#stats-grid .dx-tile').forEach(tile => {
+    const k = tile.dataset.k, from = statsVals[k], to = next[k], v = tile.querySelector('.v'), t0 = performance.now();
+    const fmt = n => (k === 'jobs' ? '' : '$') + Math.round(n).toLocaleString('en-US');
+    const step = now => {
+      const p = Math.min((now - t0) / 700, 1), e = 1 - Math.pow(1 - p, 4);
+      v.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    if (k !== 'rate') { tile.classList.remove('pulse'); void tile.offsetWidth; tile.classList.add('pulse'); setTimeout(() => tile.classList.remove('pulse'), 60); }
+  });
+  Object.assign(statsVals, next);
 });
 
 function toggleUser(card) {
