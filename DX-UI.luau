@@ -1,5 +1,5 @@
 local DX = {
-    Version = "0.0.1.2",
+    Version = "0.0.1.3",
     Flags = {},
     Themes = {},
     Theme = "DX-SR",
@@ -2715,11 +2715,24 @@ function DX:CreateWindow(config)
         end
     end
 
+    if not DX.IsMobile then
+        New("TextButton", {Name = "Modal", Text = "", Modal = true, AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 1), Parent = holder})
+    end
+
     if config.Cursor ~= false and not DX.IsMobile then
-        local cursorGui = ScreenGui("DX-UI-Cursor", 2000)
+        local cursorGui = ScreenGui("DX-UI-Cursor", 2147483647)
         local shadow = Icon("mouse-pointer-2", 22, nil, {Name = "Shadow", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.4, Visible = false, ZIndex = 1, Parent = cursorGui})
         local pointer = Icon("mouse-pointer-2", 22, nil, {Name = "Pointer", ImageColor3 = Color3.new(1, 1, 1), Visible = false, ZIndex = 2, Parent = cursorGui})
         local savedIcon
+        local cursorReady = false
+        if pointer then
+            task.spawn(function()
+                local provider = game:GetService("ContentProvider")
+                pcall(function() provider:PreloadAsync({pointer, shadow}) end)
+                local ok, status = pcall(function() return provider:GetAssetFetchStatus(pointer.Image) end)
+                cursorReady = ok and status == Enum.AssetFetchStatus.Success
+            end)
+        end
         local function inside(object, point)
             if not object.Visible then return false end
             local position, extent = object.AbsolutePosition, object.AbsoluteSize
@@ -2727,9 +2740,13 @@ function DX:CreateWindow(config)
         end
         local bindName = "DXCursor" .. HttpService:GenerateGUID(false)
         RunService:BindToRenderStep(bindName, Enum.RenderPriority.Last.Value + 2, function()
+            if not (gui.Parent and holder.Parent and cursorGui.Parent) then
+                if Window.CursorCleanup then Window.CursorCleanup() end
+                return
+            end
             local mouse = UserInputService:GetMouseLocation()
             local point = mouse - GuiService:GetGuiInset()
-            local hovering = UserInputService.MouseEnabled and (inside(holder, point) or inside(bottomHandle, point) or (searchOverlay and searchOverlay.Visible) or gui:FindFirstChild("Dialog") ~= nil)
+            local hovering = UserInputService.MouseEnabled and gui.Enabled and cursorReady and (inside(holder, point) or inside(bottomHandle, point) or (searchOverlay and searchOverlay.Visible) or gui:FindFirstChild("Dialog") ~= nil)
             Window.Hovering = hovering
             if hovering then
                 if savedIcon == nil then savedIcon = UserInputService.MouseIconEnabled end
@@ -2744,10 +2761,12 @@ function DX:CreateWindow(config)
             if shadow then shadow.Visible = hovering end
         end)
         Window.CursorCleanup = function()
+            Window.CursorCleanup = nil
             pcall(function() RunService:UnbindFromRenderStep(bindName) end)
             if savedIcon ~= nil then UserInputService.MouseIconEnabled = savedIcon end
+            savedIcon = nil
             Window.Hovering = false
-            cursorGui:Destroy()
+            pcall(function() cursorGui:Destroy() end)
         end
     end
 
