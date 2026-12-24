@@ -1,5 +1,5 @@
 local DX = {
-    Version = "0.0.1.3",
+    Version = "0.0.1.4",
     Flags = {},
     Themes = {},
     Theme = "DX-SR",
@@ -389,21 +389,42 @@ local function AccentGradient(parent, rotation)
     return gradient
 end
 
-local IconProvider
-pcall(function()
-    IconProvider = loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"))()
-end)
+local Icons = {}
+do
+    local file = "DX-SR/lucide.lua"
+    local function parse(body)
+        local ok, list = pcall(function() return loadstring(body)() end)
+        return ok and type(list) == "table" and list or nil
+    end
+    local function fetch()
+        for attempt = 1, 3 do
+            local ok, body = pcall(function()
+                return game:HttpGet("https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua")
+            end)
+            local list = ok and parse(body)
+            if list then
+                pcall(function()
+                    if not isfolder("DX-SR") then makefolder("DX-SR") end
+                    writefile(file, body)
+                end)
+                return list
+            end
+            task.wait(attempt)
+        end
+    end
+    local ok, body = pcall(function() return readfile(file) end)
+    local list = ok and parse(body)
+    if list then task.delay(20, fetch) end
+    Icons = list or fetch() or Icons
+end
 
 function DX:GetIcon(name)
     if type(name) == "number" then return "rbxassetid://" .. name end
     if type(name) ~= "string" or name == "" then return nil end
     if name:find("^rbxasset") or name:find("^rbxthumb") or name:find("^https?://") then return name end
     if tonumber(name) then return "rbxassetid://" .. name end
-    if IconProvider and IconProvider.GetIcon then
-        local ok, image = pcall(IconProvider.GetIcon, name)
-        if ok and type(image) == "string" then return image end
-    end
-    return nil
+    local image = Icons[name]
+    return type(image) == "string" and image or nil
 end
 
 local function IsTintable(name)
