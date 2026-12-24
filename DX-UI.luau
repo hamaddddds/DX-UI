@@ -1,5 +1,5 @@
 local DX = {
-    Version = "0.0.1.4",
+    Version = "0.0.1.5",
     Flags = {},
     Themes = {},
     Theme = "DX-SR",
@@ -390,6 +390,7 @@ local function AccentGradient(parent, rotation)
 end
 
 local Icons = {}
+local RenamedIcons = {home = "house", ["arrow-up-circle"] = "circle-arrow-up"}
 do
     local file = "DX-SR/lucide.lua"
     local function parse(body)
@@ -423,7 +424,7 @@ function DX:GetIcon(name)
     if type(name) ~= "string" or name == "" then return nil end
     if name:find("^rbxasset") or name:find("^rbxthumb") or name:find("^https?://") then return name end
     if tonumber(name) then return "rbxassetid://" .. name end
-    local image = Icons[name]
+    local image = Icons[name] or Icons[RenamedIcons[name]]
     return type(image) == "string" and image or nil
 end
 
